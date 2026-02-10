@@ -1,0 +1,38 @@
+教程：https://www.jianshu.com/p/9ee4c3ca8279
+https://gwaslab.org/2021/12/13/magma/
+
+magma软件下载
+https://cncr.nl/research/magma/
+Windows (64 bits, static linking)
+Gene locations, build 37
+	
+
+Step1：SNP注释 Annotation
+magma --annotate --snp-loc .\files\WP.magma.txt --gene-loc .\files\NCBI37.3.gene.loc --out .\result\step1\WP
+magma --annotate --snp-loc .\files\Grip_L.magma.txt --gene-loc .\files\NCBI37.3.gene.loc --out .\result\step1\Grip_L
+magma --annotate --snp-loc .\files\Grip_R.magma.txt --gene-loc .\files\NCBI37.3.gene.loc --out .\result\step1\Grip_R
+magma --annotate --snp-loc .\files\FFM.magma.txt --gene-loc .\files\NCBI37.3.gene.loc --out .\result\step1\FFM
+
+
+Step2：基因关联分析 Gene-based analysis(一个文件run半小时左右)
+magma --bfile .\files\g1000_eur\g1000_eur --gene-annot .\result\step1\WP.genes.annot --out .\result\step2\WP --pval .\files\WP.magma.txt use=SNP,pval N=459915 
+magma --bfile .\files\g1000_eur\g1000_eur --gene-annot .\result\step1\Grip_L.genes.annot --out .\result\step2\Grip_L --pval .\files\Grip_L.magma.txt use=SNP,pval N=461026 
+magma --bfile .\files\g1000_eur\g1000_eur --gene-annot .\result\step1\Grip_R.genes.annot --out .\result\step2\Grip_R --pval .\files\Grip_R.magma.txt use=SNP,pval N=461089 
+magma --bfile .\files\g1000_eur\g1000_eur --gene-annot .\result\step1\FFM.genes.annot --out .\result\step2\FFM --pval .\files\FFM.magma.txt use=SNP,pval N=454850 
+
+pval为SNP的p值文件，包含两列 SNP 以及 P， 这里N为样本量
+gene-annot为上一步注释后得到的文件。
+完成后有两个文件输出；1 .genes.out 2 ..genes.raw
+
+Step3：通路分析 gene-set analysis 、 pathway
+–gene-results：基于基因分析产生的.genes.raw文件；
+-set-annot [file] col=1,2：基因集文件，第一列geneID，第二列基因所属set（可以是KEGG或者GO条目等基因通路）
+
+magma --gene-results .\result\step2\FFM.genes.raw --set-annot .\files\h.all.v2026.1.Hs.entrez.gmt --out .\result\step3\FFM_gevin_geneset_based 
+
+magma --gene-results .\result\step2\Grip_L.genes.raw --set-annot .\files\h.all.v2026.1.Hs.entrez.gmt --out .\result\step3\Grip_L_gevin_geneset_based 
+
+magma --gene-results .\result\step2\Grip_R.genes.raw --set-annot .\files\h.all.v2026.1.Hs.entrez.gmt --out .\result\step3\Grip_R_gevin_geneset_based 
+
+magma --gene-results .\result\step2\WP.genes.raw --set-annot .\files\h.all.v2026.1.Hs.entrez.gmt --out .\result\step3\WP_gevin_geneset_based 
+
